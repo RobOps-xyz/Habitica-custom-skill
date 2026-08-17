@@ -83,13 +83,9 @@ function headers(creds) {
 function showView(name) {
   state.view = name;
   $("skillsView").hidden = name !== "skills";
-  $("variablesView").hidden = name !== "variables";
   $("editorView").hidden = name !== "editor";
   $("settingsView").hidden = name !== "settings";
-  document.querySelector(".tabs").hidden = name !== "skills" && name !== "variables";
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.classList.toggle("active", tab.dataset.tab === name);
-  });
+  $("newSkillBtn").classList.toggle("active", name === "editor");
   $("settingsBtn").classList.toggle("active", name === "settings");
   $("settingsBtn").setAttribute("aria-pressed", name === "settings" ? "true" : "false");
 }
@@ -171,58 +167,6 @@ function renderSkills() {
   }).join("");
 }
 
-function renderCatalog() {
-  const root = $("variableCatalog");
-  const usage = {};
-  state.skills.forEach((skill) => {
-    skill.effects.forEach((effect) => {
-      usage[effect.variable] = (usage[effect.variable] || 0) + 1;
-    });
-  });
-
-  root.innerHTML = VARIABLE_GROUPS.map((group) => {
-    const vars = listVariables().filter((item) => item.group === group.id);
-    const cards = vars.map((item) => {
-      const current = state.stats ? readCurrent(state.stats, item.key) : null;
-      const max = item.capMaxFrom && state.stats && typeof state.stats[item.capMaxFrom] === "number"
-        ? state.stats[item.capMaxFrom]
-        : null;
-      const now = current == null
-        ? "Connect to see your value"
-        : max != null
-          ? `${Math.round(current)} / ${Math.round(max)}`
-          : String(Math.round(current));
-      const used = usage[item.key] || 0;
-      return `
-        <article class="var-card var-${item.key}">
-          <div class="var-head">
-            <span class="var-short">${item.short}</span>
-            <h3 class="var-label">${item.label}</h3>
-          </div>
-          <p class="var-desc">${item.description}</p>
-          <dl class="var-meta">
-            <div><dt>API field</dt><dd><code>${item.path}</code></dd></div>
-            <div><dt>You now</dt><dd>${escapeHtml(now)}</dd></div>
-            <div><dt>Used by</dt><dd>${used === 1 ? "1 skill" : used + " skills"}</dd></div>
-          </dl>
-        </article>
-      `;
-    }).join("");
-    return `
-      <section class="var-group">
-        <h2 class="var-group-title">${group.label}</h2>
-        <p class="var-group-blurb">${group.blurb}</p>
-        ${cards}
-      </section>
-    `;
-  }).join("");
-
-  $("schemaSample").textContent = JSON.stringify({
-    schemaVersion: SKILL_SCHEMA_VERSION,
-    skills: [DEFAULT_SKILLS[0]],
-  }, null, 2);
-}
-
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -241,7 +185,7 @@ function emptyDraft() {
     name: "",
     icon: "✨",
     description: "",
-    effects: [{ variable: "mp", delta: -10 }],
+    effects: [],
   };
 }
 
@@ -260,7 +204,7 @@ function openEditor(skill) {
   $("skillName").value = state.draft.name;
   $("skillDesc").value = state.draft.description;
   renderIconPicker();
-  renderEffectRows();
+  renderEffectMenu();
   renderPreview();
   showView("editor");
   $("skillName").focus();
@@ -273,41 +217,53 @@ function renderIconPicker() {
   }).join("");
 }
 
-function usedVariables(exceptIndex) {
-  return new Set(
-    state.draft.effects
-      .map((effect, index) => (index === exceptIndex ? null : effect.variable))
-      .filter(Boolean)
-  );
+function currentValueLabel(item) {
+  if (!state.stats) return "";
+  const current = readCurrent(state.stats, item.key);
+  const max = item.capMaxFrom && typeof state.stats[item.capMaxFrom] === "number"
+    ? state.stats[item.capMaxFrom]
+    : null;
+  return max != null
+    ? `You now: ${Math.round(current)} / ${Math.round(max)}`
+    : `You now: ${Math.round(current)}`;
 }
 
-function renderEffectRows() {
-  $("effectRows").innerHTML = state.draft.effects.map((effect, index) => {
-    const used = usedVariables(index);
-    const options = listVariables().map((item) => {
-      const disabled = used.has(item.key) ? " disabled" : "";
-      const selected = item.key === effect.variable ? " selected" : "";
-      return `<option value="${item.key}"${selected}${disabled}>${item.short} — ${item.label}</option>`;
-    }).join("");
-    return `
-      <div class="effect-row" data-index="${index}">
-        <select class="effect-var" aria-label="Variable">${options}</select>
-        <input class="effect-delta" type="number" step="1" value="${effect.delta}" aria-label="Change amount"/>
-        <button type="button" class="icon-btn effect-remove" title="Remove effect" aria-label="Remove effect" ${state.draft.effects.length === 1 ? "disabled" : ""}>✕</button>
-      </div>
-    `;
+function renderEffectMenu() {
+  const byKey = {};
+  state.draft.effects.forEach((effect) => {
+    byKey[effect.variable] = effect.delta;
+  });
+
+  $("effectMenu").innerHTML = VARIABLE_GROUPS.map((group) => {
+    const rows = listVariables()
+      .filter((item) => item.group === group.id)
+      .map((item) => {
+        const value = byKey[item.key];
+        const filled = typeof value === "number" && value !== 0 ? String(value) : "";
+        const now = currentValueLabel(item);
+        return `
+          <label class="effect-item var-${item.key}">
+            <div class="effect-item-top">
+              <span class="var-short">${item.short}</span>
+              <span class="var-label">${item.label}</span>
+              <input class="effect-delta" type="number" step="1" data-variable="${item.key}" value="${filled}" placeholder="0" aria-label="${escapeAttr(item.label)} change"/>
+            </div>
+            <p class="var-desc">${item.description}</p>
+            ${now ? `<p class="effect-now">${escapeHtml(now)}</p>` : ""}
+          </label>
+        `;
+      }).join("");
+    return `<div class="effect-group"><h2 class="effect-group-title">${group.label}</h2>${rows}</div>`;
   }).join("");
 }
 
 function syncDraftFromForm() {
   state.draft.name = $("skillName").value;
   state.draft.description = $("skillDesc").value;
-  $("effectRows").querySelectorAll(".effect-row").forEach((row) => {
-    const index = Number(row.dataset.index);
-    const variable = row.querySelector(".effect-var").value;
-    const delta = Number(row.querySelector(".effect-delta").value);
-    state.draft.effects[index] = { variable, delta };
-  });
+  state.draft.effects = listVariables().map((item) => {
+    const input = $("effectMenu").querySelector(`.effect-delta[data-variable="${item.key}"]`);
+    return { variable: item.key, delta: input ? Number(input.value) : 0 };
+  }).filter((effect) => Number.isFinite(effect.delta) && effect.delta !== 0);
 }
 
 function renderPreview() {
@@ -323,7 +279,6 @@ function renderPreview() {
 async function persistSkills() {
   await storageSet({ [STORAGE_KEYS.skills]: state.skills });
   renderSkills();
-  if (state.view === "variables") renderCatalog();
 }
 
 async function fetchStats(silent = false) {
@@ -345,7 +300,6 @@ async function fetchStats(silent = false) {
       state.connected = true;
       renderStats();
       renderSkills();
-      if (state.view === "variables") renderCatalog();
       return data.data.stats;
     }
     state.connected = false;
@@ -409,47 +363,7 @@ async function castSkill(skill) {
   }
 }
 
-function mergeImported(incoming) {
-  const byId = new Map(state.skills.map((skill) => [skill.id, skill]));
-  let added = 0;
-  let replaced = 0;
-  incoming.forEach((skill) => {
-    if (byId.has(skill.id)) replaced += 1;
-    else added += 1;
-    byId.set(skill.id, skill);
-  });
-  state.skills = Array.from(byId.values());
-  return { added, replaced };
-}
-
-function exportSkills() {
-  const pack = {
-    schemaVersion: SKILL_SCHEMA_VERSION,
-    exportedAt: new Date().toISOString(),
-    skills: state.skills,
-  };
-  const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "habitica-skills.json";
-  link.click();
-  URL.revokeObjectURL(url);
-  showToast("Skills exported.", "success");
-}
-
 function bindEvents() {
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      if (tab.dataset.tab === "variables") {
-        renderCatalog();
-        showView("variables");
-      } else {
-        showView("skills");
-      }
-    });
-  });
-
   $("settingsBtn").addEventListener("click", () => {
     showView(state.view === "settings" ? "skills" : "settings");
   });
@@ -458,7 +372,6 @@ function bindEvents() {
   $("backFromEditor").addEventListener("click", () => showView("skills"));
   $("backFromSettings").addEventListener("click", () => showView("skills"));
   $("newSkillBtn").addEventListener("click", () => openEditor(null));
-  $("emptyNewSkill").addEventListener("click", () => openEditor(null));
 
   $("skillList").addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
@@ -483,40 +396,9 @@ function bindEvents() {
     renderIconPicker();
   });
 
-  $("effectRows").addEventListener("change", (event) => {
-    if (!event.target.classList.contains("effect-var")) return;
-    syncDraftFromForm();
-    renderEffectRows();
-    renderPreview();
-  });
-
-  $("effectRows").addEventListener("input", (event) => {
+  $("effectMenu").addEventListener("input", (event) => {
     if (!event.target.classList.contains("effect-delta")) return;
     syncDraftFromForm();
-    renderPreview();
-  });
-
-  $("effectRows").addEventListener("click", (event) => {
-    const remove = event.target.closest(".effect-remove");
-    if (!remove) return;
-    const row = remove.closest(".effect-row");
-    syncDraftFromForm();
-    state.draft.effects.splice(Number(row.dataset.index), 1);
-    if (!state.draft.effects.length) state.draft.effects.push({ variable: "mp", delta: -10 });
-    renderEffectRows();
-    renderPreview();
-  });
-
-  $("addEffect").addEventListener("click", () => {
-    syncDraftFromForm();
-    const used = usedVariables(-1);
-    const next = listVariables().find((item) => !used.has(item.key));
-    if (!next) {
-      showToast("Every variable is already on this skill.", "error");
-      return;
-    }
-    state.draft.effects.push({ variable: next.key, delta: next.group === "resources" ? -5 : 5 });
-    renderEffectRows();
     renderPreview();
   });
 
@@ -534,31 +416,6 @@ function bindEvents() {
     persistSkills();
     showView("skills");
     showToast(index >= 0 ? "Skill updated." : "Skill saved.", "success");
-  });
-
-  $("exportBtn").addEventListener("click", exportSkills);
-  $("exportBtnVars").addEventListener("click", exportSkills);
-
-  $("importFile").addEventListener("change", (event) => {
-    const file = event.target.files[0];
-    event.target.value = "";
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = parseSkillPack(JSON.parse(reader.result));
-        if (parsed.error) {
-          showToast(parsed.error, "error");
-          return;
-        }
-        const { added, replaced } = mergeImported(parsed.skills);
-        persistSkills();
-        showToast(`Imported ${added} new, replaced ${replaced}.`, "success");
-      } catch {
-        showToast("Invalid JSON file.", "error");
-      }
-    };
-    reader.readAsText(file);
   });
 
   $("jsonFile").addEventListener("change", (event) => {
@@ -631,10 +488,7 @@ async function init() {
   renderSkills();
   showView("skills");
 
-  if (location.hash === "#variables") {
-    renderCatalog();
-    showView("variables");
-  } else if (location.hash === "#editor") {
+  if (location.hash === "#editor") {
     openEditor(null);
   } else if (location.hash === "#settings") {
     showView("settings");

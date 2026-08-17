@@ -86,6 +86,7 @@
       cursor: pointer;
       font-size: 14px;
     }
+    .header-actions { display: flex; gap: 6px; }
     .gear:hover, .gear.active {
       border-color: var(--gold);
       color: var(--gold-deep);
@@ -128,7 +129,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .buff {
       display: flex;
@@ -149,33 +150,6 @@
     .buff-int strong { color: var(--int); }
     .buff-per strong { color: var(--per); }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      margin-bottom: 12px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .tab {
-      border: 0;
-      background: transparent;
-      padding: 8px 10px;
-      font: inherit;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .tab + .tab { border-left: 1px solid var(--line); }
-    .tab.active {
-      background: #2a2216;
-      color: #f6edd8;
-    }
-
     .banner, .empty, .panel {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -192,9 +166,13 @@
     }
     .banner p { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-    .empty { text-align: center; padding: 22px 14px; }
-    .empty h2 { font-size: 14px; margin-bottom: 6px; }
-    .empty p { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+    .empty {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
 
     .skill-list { display: flex; flex-direction: column; gap: 10px; }
 
@@ -273,16 +251,7 @@
       text-transform: uppercase;
     }
     .ghost:hover, .save-btn:hover { background: #f3e4c0; }
-    .ghost.full, .save-btn { width: 100%; }
-
-    .row-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .row-actions .ghost { flex: 1; }
-    .file-ghost { position: relative; overflow: hidden; text-align: center; }
-    .file-ghost input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .save-btn { width: 100%; }
 
     .icon-btn {
       width: 24px; height: 24px;
@@ -296,97 +265,6 @@
     }
     .icon-btn:hover { border-color: var(--gold); color: var(--gold-deep); }
     .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .lede {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
-
-    .var-group { margin-bottom: 14px; }
-    .var-group-title {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold-deep);
-      margin-bottom: 3px;
-    }
-    .var-group-blurb {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-bottom: 8px;
-    }
-    .var-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 11px;
-      margin-bottom: 8px;
-      border-left: 3px solid var(--line);
-    }
-    .var-hp { border-left-color: var(--hp); }
-    .var-mp { border-left-color: var(--mp); }
-    .var-gp { border-left-color: var(--gp); }
-    .var-xp { border-left-color: var(--xp); }
-    .var-str { border-left-color: var(--str); }
-    .var-con { border-left-color: var(--con); }
-    .var-int { border-left-color: var(--int); }
-    .var-per { border-left-color: var(--per); }
-    .var-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-    .var-short {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      min-width: 28px;
-    }
-    .var-hp .var-short { color: var(--hp); }
-    .var-mp .var-short { color: var(--mp); }
-    .var-gp .var-short { color: var(--gp); }
-    .var-xp .var-short { color: var(--xp); }
-    .var-str .var-short { color: var(--str); }
-    .var-con .var-short { color: var(--con); }
-    .var-int .var-short { color: var(--int); }
-    .var-per .var-short { color: var(--per); }
-    .var-label { font-size: 13px; }
-    .var-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
-    .var-meta { display: grid; gap: 4px; }
-    .var-meta > div { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; }
-    .var-meta dt { color: var(--muted); }
-    .var-meta dd { text-align: right; }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 10px;
-      background: #f3ead6;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    details.schema {
-      margin-top: 6px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface);
-      padding: 10px 11px;
-    }
-    details.schema summary {
-      cursor: pointer;
-      font-size: 12px;
-      color: var(--gold-deep);
-    }
-    details.schema pre {
-      margin-top: 8px;
-      max-height: 180px;
-      overflow: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 10px;
-      line-height: 1.4;
-      background: #2a2216;
-      color: #f3ead6;
-      padding: 8px;
-      border-radius: 6px;
-    }
 
     .view-head {
       display: flex;
@@ -408,7 +286,7 @@
     }
 
     .field { margin-bottom: 8px; }
-    .field label, .setup-title {
+    .field > label, .setup-title {
       display: block;
       font-size: 10px;
       letter-spacing: 0.1em;
@@ -451,13 +329,64 @@
       background: #fff7e6;
     }
 
-    .effect-row {
-      display: grid;
-      grid-template-columns: 1fr 72px 24px;
-      gap: 6px;
-      align-items: center;
+    .effect-group { margin-bottom: 10px; }
+    .effect-group:last-child { margin-bottom: 0; }
+    .effect-group-title {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
       margin-bottom: 6px;
     }
+    .effect-item {
+      display: block;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 9px;
+      margin-bottom: 6px;
+    }
+    .effect-item.var-hp { border-left-color: var(--hp); }
+    .effect-item.var-mp { border-left-color: var(--mp); }
+    .effect-item.var-gp { border-left-color: var(--gp); }
+    .effect-item.var-xp { border-left-color: var(--xp); }
+    .effect-item.var-str { border-left-color: var(--str); }
+    .effect-item.var-con { border-left-color: var(--con); }
+    .effect-item.var-int { border-left-color: var(--int); }
+    .effect-item.var-per { border-left-color: var(--per); }
+    .effect-item-top {
+      display: grid;
+      grid-template-columns: 34px 1fr 72px;
+      gap: 6px;
+      align-items: center;
+    }
+    .effect-item .var-short {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .effect-item.var-hp .var-short { color: var(--hp); }
+    .effect-item.var-mp .var-short { color: var(--mp); }
+    .effect-item.var-gp .var-short { color: var(--gp); }
+    .effect-item.var-xp .var-short { color: var(--xp); }
+    .effect-item.var-str .var-short { color: var(--str); }
+    .effect-item.var-con .var-short { color: var(--con); }
+    .effect-item.var-int .var-short { color: var(--int); }
+    .effect-item.var-per .var-short { color: var(--per); }
+    .effect-item .var-label { font-size: 13px; }
+    .effect-item .var-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+    .effect-now {
+      font-size: 11px;
+      color: var(--ink);
+      margin-top: 3px;
+    }
+    .effect-item input[type="number"] { padding: 6px 8px; text-align: right; }
     .preview {
       min-height: 24px;
       margin: 6px 0 10px;
@@ -518,7 +447,7 @@
       line-height: 1.45;
       text-align: center;
     }
-    .hint.left { text-align: left; margin-top: 6px; }
+    .hint.left { text-align: left; margin-top: 0; margin-bottom: 8px; }
 
     #toast {
       margin-top: 10px;
@@ -541,7 +470,10 @@
         <p>Build and cast custom skills</p>
       </div>
     </div>
-    <button type="button" class="gear" id="settingsBtn" title="Credentials" aria-label="Credentials">⚙</button>
+    <div class="header-actions">
+      <button type="button" class="gear" id="newSkillBtn" title="New skill" aria-label="New skill">+</button>
+      <button type="button" class="gear" id="settingsBtn" title="Credentials" aria-label="Credentials">⚙</button>
+    </div>
   </header>
 
   <div class="stats is-empty" id="statsBar">
@@ -557,45 +489,19 @@
     <div class="buff buff-per"><span>PER</span><strong id="buffPer">—</strong></div>
   </div>
 
-  <nav class="tabs" aria-label="Main">
-    <button type="button" class="tab active" data-tab="skills">Skills</button>
-    <button type="button" class="tab" data-tab="variables">Variables</button>
-  </nav>
-
   <section id="skillsView">
     <div class="banner" id="connectBanner">
       <p>Connect Habitica to load stats and cast skills.</p>
       <button type="button" class="ghost" id="openSettings">Connect</button>
     </div>
-    <div class="empty" id="skillsEmpty" hidden>
-      <h2>No skills yet</h2>
-      <p>Create one here, or import a JSON pack from another player.</p>
-      <button type="button" class="primary" id="emptyNewSkill">New skill</button>
-    </div>
+    <div class="empty" id="skillsEmpty" hidden>No skills yet. Tap + to create one.</div>
     <div class="skill-list" id="skillList"></div>
-    <div class="row-actions">
-      <button type="button" class="ghost" id="newSkillBtn">New skill</button>
-      <button type="button" class="ghost" id="exportBtn">Export</button>
-      <label class="ghost file-ghost">Import<input type="file" id="importFile" accept=".json,application/json"/></label>
-    </div>
-  </section>
-
-  <section id="variablesView" hidden>
-    <p class="lede">A skill is a named list of signed changes to these values. Negative numbers cost a resource; positive numbers grant it. This list is the full set the extension can write.</p>
-    <div id="variableCatalog"></div>
-    <details class="schema">
-      <summary>Skill JSON format</summary>
-      <pre id="schemaSample"></pre>
-      <div class="row-actions">
-        <button type="button" class="ghost" id="exportBtnVars">Export my skills</button>
-      </div>
-    </details>
   </section>
 
   <section id="editorView" hidden>
     <div class="view-head">
       <h2 id="editorTitle">New skill</h2>
-      <button type="button" class="linkish" id="backFromEditor">Back to skills</button>
+      <button type="button" class="linkish" id="backFromEditor">Back</button>
     </div>
     <div class="panel">
       <div class="field">
@@ -611,10 +517,9 @@
         <textarea id="skillDesc" maxlength="180" placeholder="What does this skill do?"></textarea>
       </div>
       <div class="field">
-        <label>Effects</label>
-        <div id="effectRows"></div>
-        <button type="button" class="ghost full" id="addEffect">Add effect</button>
-        <p class="hint left">Negative spends the resource. Positive grants it.</p>
+        <label>What this skill changes</label>
+        <p class="hint left">Leave a field at 0 to skip it. Negative spends the resource; positive grants it.</p>
+        <div id="effectMenu"></div>
       </div>
       <div class="preview" id="effectPreview"></div>
       <button type="button" class="primary" id="saveSkill">Save skill</button>
@@ -624,7 +529,7 @@
   <section id="settingsView" hidden>
     <div class="view-head">
       <h2>Credentials</h2>
-      <button type="button" class="linkish" id="backFromSettings">Back to skills</button>
+      <button type="button" class="linkish" id="backFromSettings">Back</button>
     </div>
     <div class="panel">
       <div class="setup-title">Habitica API</div>

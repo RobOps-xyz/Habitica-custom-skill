@@ -10,8 +10,6 @@
  *
  * Habitica path is the key sent to PUT /api/v3/user.
  */
-const SKILL_SCHEMA_VERSION = 1;
-
 const VARIABLE_GROUPS = [
   {
     id: "resources",
@@ -246,22 +244,4 @@ function normalizeSkill(raw, fallbackId) {
 function newSkillId() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
   return "skill-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-}
-
-function parseSkillPack(data) {
-  let list = [];
-  if (Array.isArray(data)) list = data;
-  else if (data && Array.isArray(data.skills)) list = data.skills;
-  else if (data && data.name && data.effects) list = [data];
-  else return { skills: [], error: "JSON must be a skill, an array of skills, or { skills: [...] }." };
-
-  const skills = [];
-  for (const raw of list) {
-    const skill = normalizeSkill(raw);
-    const error = validateSkill(skill);
-    if (error) return { skills: [], error: `${skill.name}: ${error}` };
-    skills.push(skill);
-  }
-  if (!skills.length) return { skills: [], error: "No valid skills in that file." };
-  return { skills, error: null };
 }
