@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Habitica Skills</title>
+  <style>
+    :root {
+      --bg: #f3ece0;
+      --bg-deep: #e8dcc8;
+      --surface: #fffaf1;
+      --ink: #2a2216;
+      --muted: #7a6b52;
+      --line: #d7c6a4;
+      --gold: #b07a12;
+      --gold-deep: #8a5c0a;
+      --hp: #b03a2e;
+      --mp: #1a6fa0;
+      --gp: #9a6e0a;
+      --xp: #1a7a40;
+      --str: #a93226;
+      --con: #6c3483;
+      --int: #1a5276;
+      --per: #0e6655;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      width: 380px;
+      max-height: 580px;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+
+    .app {
+      position: relative;
+      padding: 14px 14px 16px;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(255,244,214,0.7) 0%, transparent 46%),
+        radial-gradient(ellipse at 100% 100%, rgba(196,168,110,0.22) 0%, transparent 42%);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: block;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      line-height: 1.1;
+    }
+    .brand p {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .gear {
+      width: 32px; height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .gear:hover, .gear.active {
+      border-color: var(--gold);
+      color: var(--gold-deep);
+      background: #fff7e6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 4px 5px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .stat-label {
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stat-hp .stat-val { color: var(--hp); }
+    .stat-mp .stat-val { color: var(--mp); }
+    .stat-gp .stat-val { color: var(--gp); }
+    .stat-xp .stat-val { color: var(--xp); }
+    .stats.is-empty .stat-val { color: var(--muted); }
+
+    .buffs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .buff {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid transparent;
+      font-size: 11px;
+    }
+    .buff span { color: var(--muted); letter-spacing: 0.04em; }
+    .buff strong { font-size: 12px; }
+    .buff strong.is-empty { color: var(--muted); font-weight: 600; }
+    .buff-str strong { color: var(--str); }
+    .buff-con strong { color: var(--con); }
+    .buff-int strong { color: var(--int); }
+    .buff-per strong { color: var(--per); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab + .tab { border-left: 1px solid var(--line); }
+    .tab.active {
+      background: #2a2216;
+      color: #f6edd8;
+    }
+
+    .banner, .empty, .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .banner p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .empty { text-align: center; padding: 22px 14px; }
+    .empty h2 { font-size: 14px; margin-bottom: 6px; }
+    .empty p { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+
+    .skill-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid #d4b86a;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(120, 90, 20, 0.06);
+    }
+    .skill-top { display: flex; gap: 9px; align-items: flex-start; }
+    .skill-icon { font-size: 22px; line-height: 1; width: 26px; text-align: center; }
+    .skill-copy { flex: 1; min-width: 0; }
+    .skill-name { font-size: 14px; font-weight: 700; color: var(--gold-deep); margin-bottom: 3px; }
+    .skill-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+    .skill-costs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .skill-actions { display: flex; flex-direction: column; gap: 4px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .badge-hp { color: var(--hp); background: #fdedec; border-color: #f5c4bf; }
+    .badge-mp { color: var(--mp); background: #eaf2fb; border-color: #b7d4ea; }
+    .badge-gp { color: #7a5608; background: #f8efd0; border-color: #e2cc88; }
+    .badge-xp { color: var(--xp); background: #eafaf1; border-color: #b7e2c7; }
+    .badge-str { color: var(--str); background: #fdedec; border-color: #f5c4bf; }
+    .badge-con { color: var(--con); background: #f5eef8; border-color: #d8c0e4; }
+    .badge-int { color: var(--int); background: #eaf2f8; border-color: #b8d0de; }
+    .badge-per { color: var(--per); background: #e8f8f5; border-color: #b5ddd4; }
+
+    .cast-btn, .primary, .ghost, .save-btn {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cast-btn, .primary {
+      width: 100%;
+      margin-top: 10px;
+      border: 0;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #c8860a, #a86c08);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(168, 108, 8, 0.22);
+    }
+    .cast-btn:hover:not(:disabled), .primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d99410, #b87a10);
+    }
+    .cast-btn:disabled, .primary:disabled {
+      background: #d8cbb0;
+      color: #8d8068;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .ghost, .save-btn {
+      border: 1px solid var(--gold);
+      background: #fff7e6;
+      color: var(--gold-deep);
+      padding: 7px 10px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .ghost:hover, .save-btn:hover { background: #f3e4c0; }
+    .ghost.full, .save-btn { width: 100%; }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .row-actions .ghost { flex: 1; }
+    .file-ghost { position: relative; overflow: hidden; text-align: center; }
+    .file-ghost input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+    .icon-btn {
+      width: 24px; height: 24px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .icon-btn:hover { border-color: var(--gold); color: var(--gold-deep); }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .lede {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .var-group { margin-bottom: 14px; }
+    .var-group-title {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin-bottom: 3px;
+    }
+    .var-group-blurb {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .var-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--line);
+    }
+    .var-hp { border-left-color: var(--hp); }
+    .var-mp { border-left-color: var(--mp); }
+    .var-gp { border-left-color: var(--gp); }
+    .var-xp { border-left-color: var(--xp); }
+    .var-str { border-left-color: var(--str); }
+    .var-con { border-left-color: var(--con); }
+    .var-int { border-left-color: var(--int); }
+    .var-per { border-left-color: var(--per); }
+    .var-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .var-short {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      min-width: 28px;
+    }
+    .var-hp .var-short { color: var(--hp); }
+    .var-mp .var-short { color: var(--mp); }
+    .var-gp .var-short { color: var(--gp); }
+    .var-xp .var-short { color: var(--xp); }
+    .var-str .var-short { color: var(--str); }
+    .var-con .var-short { color: var(--con); }
+    .var-int .var-short { color: var(--int); }
+    .var-per .var-short { color: var(--per); }
+    .var-label { font-size: 13px; }
+    .var-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+    .var-meta { display: grid; gap: 4px; }
+    .var-meta > div { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; }
+    .var-meta dt { color: var(--muted); }
+    .var-meta dd { text-align: right; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      background: #f3ead6;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    details.schema {
+      margin-top: 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 10px 11px;
+    }
+    details.schema summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--gold-deep);
+    }
+    details.schema pre {
+      margin-top: 8px;
+      max-height: 180px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.4;
+      background: #2a2216;
+      color: #f3ead6;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .view-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .view-head h2 { font-size: 14px; }
+    .linkish {
+      border: 0;
+      background: none;
+      color: var(--gold-deep);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .field { margin-bottom: 8px; }
+    .field label, .setup-title {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      background: #fffdf8;
+      border: 1px solid #ddd0b0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea { min-height: 62px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: #c8a040;
+      box-shadow: 0 0 0 2px rgba(200,160,64,0.16);
+    }
+
+    .icons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .icon-choice {
+      width: 30px; height: 30px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .icon-choice.selected, .icon-choice:hover {
+      border-color: var(--gold);
+      background: #fff7e6;
+    }
+
+    .effect-row {
+      display: grid;
+      grid-template-columns: 1fr 72px 24px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .preview {
+      min-height: 24px;
+      margin: 6px 0 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: #faf6ee;
+      border: 1.5px dashed #c8a850;
+      border-radius: 6px;
+      padding: 9px;
+      color: #8a6a20;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      color: #c0a870;
+      font-size: 11px;
+    }
+    .divider:before, .divider:after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e8dcc0;
+    }
+    .input-row { position: relative; margin-bottom: 6px; }
+    .input-row input { padding-right: 52px; }
+    .toggle-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #b8a078;
+      margin-top: 8px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .hint.left { text-align: left; margin-top: 6px; }
+
+    #toast {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    #toast.success { background: #eafaf1; border: 1px solid #82e0aa; color: #1a6b3a; }
+    #toast.error { background: #fdedec; border: 1px solid #f1948a; color: #922b21; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <img class="brand-mark" src="icon128.png" alt="" width="28" height="28"/>
+      <div>
+        <h1>Habitica Skills</h1>
+        <p>Build and cast custom skills</p>
+      </div>
+    </div>
+    <button type="button" class="gear" id="settingsBtn" title="Credentials" aria-label="Credentials">⚙</button>
+  </header>
+
+  <div class="stats is-empty" id="statsBar">
+    <div class="stat stat-hp"><div class="stat-val" id="statHp">—</div><div class="stat-label">Health</div></div>
+    <div class="stat stat-mp"><div class="stat-val" id="statMp">—</div><div class="stat-label">Mana</div></div>
+    <div class="stat stat-gp"><div class="stat-val" id="statGp">—</div><div class="stat-label">Gold</div></div>
+    <div class="stat stat-xp"><div class="stat-val" id="statXp">—</div><div class="stat-label">XP</div></div>
+  </div>
+  <div class="buffs" id="buffsBar">
+    <div class="buff buff-str"><span>STR</span><strong id="buffStr">—</strong></div>
+    <div class="buff buff-con"><span>CON</span><strong id="buffCon">—</strong></div>
+    <div class="buff buff-int"><span>INT</span><strong id="buffInt">—</strong></div>
+    <div class="buff buff-per"><span>PER</span><strong id="buffPer">—</strong></div>
+  </div>
+
+  <nav class="tabs" aria-label="Main">
+    <button type="button" class="tab active" data-tab="skills">Skills</button>
+    <button type="button" class="tab" data-tab="variables">Variables</button>
+  </nav>
+
+  <section id="skillsView">
+    <div class="banner" id="connectBanner">
+      <p>Connect Habitica to load stats and cast skills.</p>
+      <button type="button" class="ghost" id="openSettings">Connect</button>
+    </div>
+    <div class="empty" id="skillsEmpty" hidden>
+      <h2>No skills yet</h2>
+      <p>Create one here, or import a JSON pack from another player.</p>
+      <button type="button" class="primary" id="emptyNewSkill">New skill</button>
+    </div>
+    <div class="skill-list" id="skillList"></div>
+    <div class="row-actions">
+      <button type="button" class="ghost" id="newSkillBtn">New skill</button>
+      <button type="button" class="ghost" id="exportBtn">Export</button>
+      <label class="ghost file-ghost">Import<input type="file" id="importFile" accept=".json,application/json"/></label>
+    </div>
+  </section>
+
+  <section id="variablesView" hidden>
+    <p class="lede">A skill is a named list of signed changes to these values. Negative numbers cost a resource; positive numbers grant it. This list is the full set the extension can write.</p>
+    <div id="variableCatalog"></div>
+    <details class="schema">
+      <summary>Skill JSON format</summary>
+      <pre id="schemaSample"></pre>
+      <div class="row-actions">
+        <button type="button" class="ghost" id="exportBtnVars">Export my skills</button>
+      </div>
+    </details>
+  </section>
+
+  <section id="editorView" hidden>
+    <div class="view-head">
+      <h2 id="editorTitle">New skill</h2>
+      <button type="button" class="linkish" id="backFromEditor">Back to skills</button>
+    </div>
+    <div class="panel">
+      <div class="field">
+        <label for="skillName">Name</label>
+        <input type="text" id="skillName" maxlength="48" placeholder="Name this skill" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Icon</label>
+        <div class="icons" id="iconPicker"></div>
+      </div>
+      <div class="field">
+        <label for="skillDesc">Description</label>
+        <textarea id="skillDesc" maxlength="180" placeholder="What does this skill do?"></textarea>
+      </div>
+      <div class="field">
+        <label>Effects</label>
+        <div id="effectRows"></div>
+        <button type="button" class="ghost full" id="addEffect">Add effect</button>
+        <p class="hint left">Negative spends the resource. Positive grants it.</p>
+      </div>
+      <div class="preview" id="effectPreview"></div>
+      <button type="button" class="primary" id="saveSkill">Save skill</button>
+    </div>
+  </section>
+
+  <section id="settingsView" hidden>
+    <div class="view-head">
+      <h2>Credentials</h2>
+      <button type="button" class="linkish" id="backFromSettings">Back to skills</button>
+    </div>
+    <div class="panel">
+      <div class="setup-title">Habitica API</div>
+      <label class="file-btn">
+        Load from JSON file
+        <input type="file" id="jsonFile" accept=".json,application/json" style="display:none"/>
+      </label>
+      <div class="divider">or enter manually</div>
+      <input type="text" id="userId" placeholder="User ID" autocomplete="off" spellcheck="false"/>
+      <div class="input-row">
+        <input type="password" id="apiToken" placeholder="API Token" autocomplete="off" spellcheck="false"/>
+        <button type="button" class="toggle-btn" id="toggleToken">Show</button>
+      </div>
+      <button type="button" class="save-btn" id="saveBtn">Save &amp; load stats</button>
+      <p class="hint">habitica.com → User icon → Settings → API</p>
+    </div>
+  </section>
+
+  <div id="toast" hidden></div>
+</div>
+<script src="variables.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

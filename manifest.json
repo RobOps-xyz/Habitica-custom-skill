@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Habitica Custom Skills",
+  "version": "2.0",
+  "description": "Create, import, and cast custom Habitica skills. Change HP, MP, gold, XP, and STR/CON/INT/PER buffs.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Habitica Skills",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://habitica.com/*"
+  ]
+}
