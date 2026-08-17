@@ -458,6 +458,19 @@
     }
     #toast.success { background: #eafaf1; border: 1px solid #82e0aa; color: #1a6b3a; }
     #toast.error { background: #fdedec; border: 1px solid #f1948a; color: #922b21; }
+
+    .credit {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .credit a {
+      color: var(--gold-deep);
+      text-decoration: none;
+    }
+    .credit a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -549,6 +562,7 @@
   </section>
 
   <div id="toast" hidden></div>
+  <p class="credit">A RobOps project · <a href="https://x.com/robops_xyz" target="_blank" rel="noopener noreferrer">@robops_xyz</a></p>
 </div>
 <script src="variables.js"></script>
 <script src="popup.js"></script>

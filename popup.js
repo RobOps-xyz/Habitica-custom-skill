@@ -463,6 +463,14 @@ function bindEvents() {
     }
   });
 
+  document.querySelector(".credit a").addEventListener("click", (event) => {
+    const href = event.currentTarget.href;
+    if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.create) {
+      event.preventDefault();
+      chrome.tabs.create({ url: href });
+    }
+  });
+
   $("toggleToken").addEventListener("click", () => {
     const input = $("apiToken");
     const hidden = input.type === "password";
